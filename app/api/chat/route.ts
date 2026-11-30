@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getBusiness, type Business } from "@/lib/business";
 import { tools } from "@/lib/tools";
 import { saveLead, type LeadInput } from "@/lib/leads";
+import { getOwnerEmail, sendLeadAlert } from "@/lib/email";
 
 const client = new Anthropic();
 
@@ -102,7 +103,15 @@ export async function POST(req: Request) {
 
         if (block.name === "save_lead" && !leadSaved) {
           const result = await saveLead(business.id, block.input as LeadInput);
-          if (result.ok) leadSaved = true;
+          if (result.ok) {
+            leadSaved = true;
+            const ownerEmail = await getOwnerEmail(business.id);
+            if (ownerEmail) {
+              await sendLeadAlert(ownerEmail, business.name, result.lead);
+            } else {
+              console.error("No owner email set for business", business.id);
+            }
+          }
           results.push({
             type: "tool_result",
             tool_use_id: block.id,

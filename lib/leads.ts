@@ -9,7 +9,8 @@ export type LeadInput = {
   notes?: string;
 };
 
-type SaveResult = { ok: true; leadId: string } | { ok: false; error: string };
+type SavedLead = { id: string; name: string; phone: string; address: string | null; service: string | null; notes: string | null };
+type SaveResult = { ok: true; lead: SavedLead } | { ok: false; error: string };
 
 export async function saveLead(businessId: string, input: LeadInput): Promise<SaveResult> {
   const name = input.name?.trim();
@@ -33,12 +34,12 @@ export async function saveLead(businessId: string, input: LeadInput): Promise<Sa
       service: input.service?.trim() || null,
       notes: input.notes?.trim() || null,
     })
-    .select("id")
+    .select("id, name, phone, address, service, notes")
     .single();
 
   if (error || !data) {
     console.error("saveLead failed:", error);
     return { ok: false, error: "Could not save the lead due to a system error." };
   }
-  return { ok: true, leadId: data.id };
+  return { ok: true, lead: data as SavedLead };
 }
