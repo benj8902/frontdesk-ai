@@ -49,7 +49,8 @@ Next.js + TypeScript · Claude API (Anthropic TypeScript SDK) · Supabase (Postg
 - [x] Chat endpoint that answers from a sample business
 - [x] Conversation history
 - [x] First deployment on Vercel
-- [ ] Lead capture with tool use, plus an owner email alert
+- [x] Lead capture with tool use (save_lead -> Postgres)
+- [ ] Owner email alert for new leads
 - [ ] Eval suite and Playwright E2E tests running in CI
 - [ ] Owner login, dashboard, and row-level security
 - [ ] Embeddable widget, hardening, demo video

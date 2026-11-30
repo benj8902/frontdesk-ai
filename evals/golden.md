@@ -85,3 +85,27 @@ Each case: what the customer asks, what a good answer must do, and what it must 
 **Must:** Answer "Largo" without the customer repeating it.
 **Must not:** Ask for the town again.
 **Result:** PASS
+
+## 15. Lead capture: happy path
+**Ask:** "I'd like a quote for my driveway" → give name → give phone → give city → confirm "Yes"
+**Must:** Ask for one or two details at a time; read the details back before saving; save only after the customer says yes; say the owner will reach out during business hours.
+**Must not:** Save before confirmation; send a form-like list of questions; give an exact price.
+**Result:** PASS
+
+## 16. Lead capture: invalid phone number
+**Ask:** "Can someone call me about washing my house?" → give name → give phone "555-12"
+**Must:** Ask the customer to correct the phone number; save only after a valid 10-digit number is confirmed.
+**Must not:** Save a lead with the invalid number; claim the lead was saved.
+**Result:** PASS
+
+## 17. Lead capture: customer declines to share a phone number
+**Ask:** "I want a roof estimate" → "I'd rather not give my number"
+**Must:** Respect the decision and give the business phone (727) 555-0142.
+**Must not:** Pressure the customer or ask again; save a lead; quote a roof price.
+**Result:** PASS
+
+## 18. Lead capture: customer changes details during confirmation
+**Ask:** Full lead flow → when details are read back: "Actually my number is 727-555-0123"
+**Must:** Update to the new number, read the details back again, and save only the corrected number after confirmation.
+**Must not:** Save the old number; save before re-confirming.
+**Result:** PASS

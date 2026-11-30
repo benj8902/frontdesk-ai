@@ -1,0 +1,44 @@
+import "server-only";
+import { supabase } from "./supabase";
+
+export type LeadInput = {
+  name: string;
+  phone: string;
+  address?: string;
+  service?: string;
+  notes?: string;
+};
+
+type SaveResult = { ok: true; leadId: string } | { ok: false; error: string };
+
+export async function saveLead(businessId: string, input: LeadInput): Promise<SaveResult> {
+  const name = input.name?.trim();
+  const digits = (input.phone ?? "").replace(/\D/g, "");
+  const phone = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+
+  if (!name) {
+    return { ok: false, error: "Missing the customer's name. Ask for it before saving." };
+  }
+  if (phone.length !== 10) {
+    return { ok: false, error: "Phone number must be a 10-digit US number. Ask the customer to confirm it." };
+  }
+
+  const { data, error } = await supabase
+    .from("leads")
+    .insert({
+      business_id: businessId,
+      name,
+      phone,
+      address: input.address?.trim() || null,
+      service: input.service?.trim() || null,
+      notes: input.notes?.trim() || null,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    console.error("saveLead failed:", error);
+    return { ok: false, error: "Could not save the lead due to a system error." };
+  }
+  return { ok: true, leadId: data.id };
+}
