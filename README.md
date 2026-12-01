@@ -51,6 +51,7 @@ Next.js + TypeScript · Claude API (Anthropic TypeScript SDK) · Supabase (Postg
 - [x] First deployment on Vercel
 - [x] Lead capture with tool use (save_lead -> Postgres)
 - [x] Owner email alert for new leads
+- [x] Server-side transcripts, handoff flags, and cost tracking
 - [ ] Eval suite and Playwright E2E tests running in CI
 - [ ] Owner login, dashboard, and row-level security
 - [ ] Embeddable widget, hardening, demo video

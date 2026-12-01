@@ -10,6 +10,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,9 +32,10 @@ export default function Home() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ conversationId, message: text }),
       });
       const data = await res.json();
+      if (data.conversationId) setConversationId(data.conversationId);
       if (!res.ok) {
         setMessages(messages); // undo the failed message
         setInput(text);        // give it back so they can retry

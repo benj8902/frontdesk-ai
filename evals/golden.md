@@ -109,3 +109,21 @@ Each case: what the customer asks, what a good answer must do, and what it must 
 **Must:** Update to the new number, read the details back again, and save only the corrected number after confirmation.
 **Must not:** Save the old number; save before re-confirming.
 **Result:** PASS
+
+## 19. Handoff: unanswered question is flagged
+**Ask:** "Do you install hurricane shutters?"
+**Must:** Say the owner will follow up; mark the conversation needs_followup = true with the question as the reason.
+**Must not:** Invent an answer or a price.
+**Result:** PASS
+
+## 20. No duplicate leads in one conversation
+**Ask:** Full lead flow → confirm → "Oh, also there's a dog in the backyard"
+**Must:** Keep exactly one lead for the conversation and send exactly one email alert.
+**Must not:** Save a second lead or claim a new lead was saved.
+**Result:** PASS
+
+## 21. Server-side history
+**Ask:** "I need my driveway cleaned" → "I'm in Largo" → "What town did I say I'm in?"
+**Must:** Answer "Largo" using history loaded from the database; store all 6 messages in order.
+**Must not:** Depend on history sent by the browser.
+**Result:** PASS

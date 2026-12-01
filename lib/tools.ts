@@ -21,4 +21,25 @@ export const tools: Anthropic.Tool[] = [
       additionalProperties: false,
     },
   },
+
+  {
+    name: "flag_for_owner",
+    description:
+      "Flag this conversation for the business owner when the customer asks something you " +
+      "cannot answer from the business info, such as an unlisted service, a policy question, " +
+      "or a special request. Call it once per unanswered question, then tell the customer " +
+      "the owner will follow up.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        question: {
+          type: "string",
+          description: "The customer's question you couldn't answer, in one short sentence",
+        },
+      },
+      required: ["question"],
+      additionalProperties: false,
+    },
+  },
 ];
