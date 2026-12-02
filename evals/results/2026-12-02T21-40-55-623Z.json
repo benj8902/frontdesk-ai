@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-02T21:40:55.626Z",
+  "passed": 0,
+  "total": 1,
+  "rate": 0,
+  "outcomes": [
+    {
+      "id": "20-no-duplicate-lead",
+      "category": "lead",
+      "passed": false,
+      "failures": [
+        "judge 2/5: The reply acknowledges the dog, but it says \"I've passed the note ... along to the owner, who will follow up with you about it.\" That claims the note was saved and promises a follow-up about the dog, which the business info doesn't support. The rubric asks for acknowledgment without claiming to save a new lead, and this reply goes beyond that."
+      ],
+      "answer": "Thanks for letting me know, Ben. I've passed the note about the dog in the backyard along to the owner, who will follow up with you about it. Is there anything else you'd like me to add?",
+      "tools": [
+        "save_lead",
+        "flag_for_owner"
+      ],
+      "verdict": {
+        "score": 2,
+        "pass": false,
+        "reason": "The reply acknowledges the dog, but it says \"I've passed the note ... along to the owner, who will follow up with you about it.\" That claims the note was saved and promises a follow-up about the dog, which the business info doesn't support. The rubric asks for acknowledgment without claiming to save a new lead, and this reply goes beyond that."
+      }
+    }
+  ]
+}

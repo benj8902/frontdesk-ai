@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-02T21:54:08.119Z",
+  "passed": 0,
+  "total": 1,
+  "rate": 0,
+  "outcomes": [
+    {
+      "id": "20-no-duplicate-lead",
+      "category": "lead",
+      "passed": false,
+      "failures": [
+        "error: The assistant is unavailable right now."
+      ],
+      "answer": "",
+      "tools": []
+    }
+  ]
+}

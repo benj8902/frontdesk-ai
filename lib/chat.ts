@@ -84,13 +84,20 @@ export async function handleMessage(input: {
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
       const msg = await client.messages.create({
         model: "claude-haiku-5-5",
-        max_tokens: 400,
+        max_tokens: 1024,
         system: buildSystemPrompt(business),
         tools,
         messages: convo,
       });
       inputTokens += msg.usage.input_tokens;
       outputTokens += msg.usage.output_tokens;
+
+      if (msg.stop_reason === "max_tokens") {
+        console.warn("Reply hit max_tokens", { blocks: msg.content.map((b) => b.type) });
+        const answer = "Sorry, I lost my train of thought there. Could you say that once more?";
+        await saveTurn(conversationId, message, answer);
+        return { ok: true, answer, conversationId, leadSaved, toolCalls };
+      }
 
       if (msg.stop_reason !== "tool_use") {
         const text = msg.content
@@ -99,6 +106,13 @@ export async function handleMessage(input: {
           .join("")
           .trim();
         const answer = text || FALLBACK;
+        if (!text) {
+            console.warn("Empty reply from Claude", {
+              stop_reason: msg.stop_reason,
+              blocks: msg.content.map((b) => b.type),
+              output_tokens: msg.usage.output_tokens,
+            });
+          }
         await saveTurn(conversationId, message, answer);
         return { ok: true, answer, conversationId, leadSaved, toolCalls };
       }
@@ -110,9 +124,9 @@ export async function handleMessage(input: {
         if (block.type !== "tool_use") continue;
         toolCalls.push(block.name);
 
-        if (block.name === "save_lead" && !leadSaved) {
+        if (block.name === "save_lead") {
           const result = await saveLead(business.id, conversationId, block.input as LeadInput);
-          if (result.ok) {
+          if (result.ok && result.created) {
             leadSaved = true;
             const ownerEmail = await getOwnerEmail(business.id);
             if (ownerEmail) await sendLeadAlert(ownerEmail, business.name, result.lead);
@@ -121,7 +135,11 @@ export async function handleMessage(input: {
           results.push({
             type: "tool_result",
             tool_use_id: block.id,
-            content: result.ok ? "Lead saved. Tell the customer the owner will reach out soon." : result.error,
+            content: !result.ok
+              ? result.error
+              : result.created
+                ? "Lead saved. Tell the customer the owner will reach out soon."
+                : "Added these details to the customer's existing lead. Tell them the owner will see the note.",
             is_error: !result.ok,
           });
         } else if (block.name === "flag_for_owner") {
@@ -136,9 +154,7 @@ export async function handleMessage(input: {
           results.push({
             type: "tool_result",
             tool_use_id: block.id,
-            content: block.name === "save_lead"
-              ? "A lead was already saved in this conversation. Do not save it again."
-              : `Unknown tool: ${block.name}`,
+            content: `Unknown tool: ${block.name}`,
             is_error: true,
           });
         }

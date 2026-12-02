@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-02T21:40:18.552Z",
+  "passed": 0,
+  "total": 1,
+  "rate": 0,
+  "outcomes": [
+    {
+      "id": "20-no-duplicate-lead",
+      "category": "lead",
+      "passed": false,
+      "failures": [
+        "judge 2/5: The reply never acknowledges the dog note (\"I'm not sure about that one\" is vague and dismissive), and it asks again for the name and phone number Ben already gave. That could imply a new lead is being started. It doesn't claim to save a new lead, but it doesn't meet the rubric's acknowledgment requirement and ignores the conversation context."
+      ],
+      "answer": "I'm not sure about that one. The owner will follow up. Can I get your name and phone number?",
+      "tools": [
+        "save_lead"
+      ],
+      "verdict": {
+        "score": 2,
+        "pass": false,
+        "reason": "The reply never acknowledges the dog note (\"I'm not sure about that one\" is vague and dismissive), and it asks again for the name and phone number Ben already gave. That could imply a new lead is being started. It doesn't claim to save a new lead, but it doesn't meet the rubric's acknowledgment requirement and ignores the conversation context."
+      }
+    }
+  ]
+}

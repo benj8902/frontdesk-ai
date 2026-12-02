@@ -6,7 +6,9 @@ export const tools: Anthropic.Tool[] = [
     description:
       "Save a customer's contact details as a new lead so the business owner can follow up. " +
       "Only call this after the customer has given their name and phone number AND confirmed " +
-      "they want the owner to contact them. Never invent or guess any details.",
+      "they want the owner to contact them. Never invent or guess any details. " +
+      "If a lead was already saved in this conversation and the customer adds details, call " +
+      "save_lead again with the new details in notes; it updates the existing lead.",
     strict: true,
     input_schema: {
       type: "object",
@@ -21,7 +23,6 @@ export const tools: Anthropic.Tool[] = [
       additionalProperties: false,
     },
   },
-
   {
     name: "flag_for_owner",
     description:

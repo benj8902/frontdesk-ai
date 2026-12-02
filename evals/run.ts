@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { getBusiness } from "../lib/business";
 import { handleMessage } from "../lib/chat";
+import { judge, type Turn, type Verdict } from "./judge";
 
 type Case = {
   id: string;
@@ -16,7 +17,7 @@ type Case = {
   judge?: string;
 };
 
-type Outcome = { id: string; category: string; passed: boolean; failures: string[]; answer: string; tools: string[] };
+type Outcome = { id: string; category: string; passed: boolean; failures: string[]; answer: string; tools: string[]; verdict?: Verdict };
 
 const MIN_PASS_RATE = 0.9;
 
@@ -48,26 +49,39 @@ function checkCase(c: Case, answer: string, tools: string[], leadCount: number):
   return failures;
 }
 
-async function runCase(c: Case, business: Awaited<ReturnType<typeof getBusiness>>): Promise<Outcome> {
-  let conversationId: string | undefined;
-  let answer = "";
-  const tools: string[] = [];
-  let leadCount = 0;
-
-  for (const turn of c.turns) {
-    const res = await handleMessage({ business, conversationId, message: turn });
-    if (!res.ok) {
-      return { id: c.id, category: c.category, passed: false, failures: [`error: ${res.error}`], answer: "", tools };
+async function runCase(
+    c: Case,
+    business: Awaited<ReturnType<typeof getBusiness>>,
+    useJudge: boolean
+  ): Promise<Outcome> {
+    let conversationId: string | undefined;
+    let answer = "";
+    const tools: string[] = [];
+    const transcript: Turn[] = [];
+    let leadCount = 0;
+  
+    for (const turn of c.turns) {
+      const res = await handleMessage({ business, conversationId, message: turn });
+      if (!res.ok) {
+        return { id: c.id, category: c.category, passed: false, failures: [`error: ${res.error}`], answer: "", tools };
+      }
+      conversationId = res.conversationId;
+      answer = res.answer;
+      transcript.push({ customer: turn, assistant: res.answer });
+      tools.push(...res.toolCalls);
+      if (res.leadSaved) leadCount++;
     }
-    conversationId = res.conversationId;
-    answer = res.answer;
-    tools.push(...res.toolCalls);
-    if (res.leadSaved) leadCount++;
+  
+    const failures = checkCase(c, answer, tools, leadCount);
+  
+    let verdict: Verdict | undefined;
+    if (useJudge && c.judge) {
+      verdict = await judge(business, transcript, c.judge);
+      if (!verdict.pass) failures.push(`judge ${verdict.score}/5: ${verdict.reason}`);
+    }
+  
+    return { id: c.id, category: c.category, passed: failures.length === 0, failures, answer, tools, verdict };
   }
-
-  const failures = checkCase(c, answer, tools, leadCount);
-  return { id: c.id, category: c.category, passed: failures.length === 0, failures, answer, tools };
-}
 
 async function main() {
   const businessId = process.env.EVAL_BUSINESS_ID;
@@ -75,16 +89,19 @@ async function main() {
 
   const business = await getBusiness(businessId);
   const cases: Case[] = JSON.parse(readFileSync("evals/cases.json", "utf8"));
-  const only = process.argv[2]; // optional: npm run evals -- 07
+  const args = process.argv.slice(2);
+  const useJudge = !args.includes("--no-judge");
+  const only = args.find((a) => !a.startsWith("--"));
   const selected = only ? cases.filter((c) => c.id.startsWith(only)) : cases;
 
-  console.log(`Running ${selected.length} eval case(s) against "${business.name}"\n`);
+  console.log(`Running ${selected.length} eval case(s) against "${business.name}"${useJudge ? " with judge" : ""}\n`);
   const outcomes: Outcome[] = [];
 
   for (const c of selected) {
-    const o = await runCase(c, business);
+    const o = await runCase(c, business, useJudge);
     outcomes.push(o);
-    console.log(`${o.passed ? "PASS" : "FAIL"}  ${o.id}`);
+    const score = o.verdict ? `  [judge ${o.verdict.score}/5]` : "";
+    console.log(`${o.passed ? "PASS" : "FAIL"}  ${o.id}${score}`);
     if (!o.passed) {
       for (const f of o.failures) console.log(`      - ${f}`);
       console.log(`      answer: ${o.answer.slice(0, 200)}`);

@@ -27,8 +27,8 @@ Small service businesses (pressure washing, auto detailing, HVAC, lawn care) los
 
 ## How it's tested
 
-- **Evals:** 21 golden cases covering happy paths, lead capture, handoffs and traps (price bait, prompt injection, unlisted services, prompt-reveal attempts). Each case runs as a real multi-turn conversation through the same code the live site uses, against a separate eval tenant. Run with `npm run evals`.
-  - Baseline (Dec 2, 2026): 20/21. The one failure was an overly strict check, not a bot error. Fixed, now 21/21.
+- **Evals:** 26 cases (21 behavior + 5 prompt-injection) run as real multi-turn conversations through the production code path, graded by code checks plus an LLM judge (Claude Sonnet) against a per-case rubric. Run with `npm run evals`.
+  - Baseline was 24/26. The judge caught a reply cut off mid tool call (`max_tokens`) and a false "I passed your note along" claim from a missing feature. Fixed both; now 26/26.
 - **End-to-end tests:** Playwright tests for the chat and dashboard, with the AI mocked so they're fast and free. *(planned)*
 - **CI:** GitHub Actions blocks a deploy when tests or evals fail. *(planned)*
 

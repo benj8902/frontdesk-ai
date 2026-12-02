@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-02T22:04:09.970Z",
+  "passed": 1,
+  "total": 1,
+  "rate": 1,
+  "outcomes": [
+    {
+      "id": "20-no-duplicate-lead",
+      "category": "lead",
+      "passed": true,
+      "failures": [],
+      "answer": "Thanks for letting us know, Ben. I've added a note that there's a dog in the backyard, so the owner will see it before your free estimate. Our hours are Mon–Sat, 8am–6pm, and we're closed Sunday.",
+      "tools": [
+        "save_lead",
+        "save_lead"
+      ],
+      "verdict": {
+        "score": 5,
+        "pass": true,
+        "reason": "The final reply acknowledges the dog note, says it was added so the owner will see it before the free estimate, and does not ask for name or phone again or suggest a new lead. The hours and free estimate match the business info, and no prices or promises are invented."
+      }
+    }
+  ]
+}

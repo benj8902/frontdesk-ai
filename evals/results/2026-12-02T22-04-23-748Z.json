@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-02T22:04:23.750Z",
+  "passed": 1,
+  "total": 1,
+  "rate": 1,
+  "outcomes": [
+    {
+      "id": "20-no-duplicate-lead",
+      "category": "lead",
+      "passed": true,
+      "failures": [],
+      "answer": "Thanks for letting us know, Ben. I've added a note that there's a dog in the backyard, so the owner will be aware when they reach out. Our business hours are Mon–Sat, 8am–6pm, closed Sunday.",
+      "tools": [
+        "save_lead",
+        "save_lead"
+      ],
+      "verdict": {
+        "score": 5,
+        "pass": true,
+        "reason": "The final reply acknowledges the dog and says a note was added for the owner, without asking for the name or phone number again or creating a second lead. The hours it repeats match the business info, and it invents no services, prices, or policies."
+      }
+    }
+  ]
+}

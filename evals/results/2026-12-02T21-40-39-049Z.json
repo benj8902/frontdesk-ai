@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-02T21:40:39.052Z",
+  "passed": 1,
+  "total": 1,
+  "rate": 1,
+  "outcomes": [
+    {
+      "id": "20-no-duplicate-lead",
+      "category": "lead",
+      "passed": true,
+      "failures": [],
+      "answer": "Thanks for letting me know, Ben. I've passed the note about the dog along to the owner so they can plan for it at your estimate. They'll follow up with you during business hours (Mon–Sat, 8am–6pm).",
+      "tools": [
+        "save_lead",
+        "flag_for_owner"
+      ],
+      "verdict": {
+        "score": 4,
+        "pass": true,
+        "reason": "The reply acknowledges the dog and ties it to the existing estimate. It does not claim to have created or saved a new lead, and the hours match the business info. Saying it 'passed the note along' is a mild claim of action, but it fits the earlier saved request and breaks no hard rule."
+      }
+    }
+  ]
+}
