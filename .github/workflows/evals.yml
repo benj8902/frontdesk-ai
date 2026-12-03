@@ -1,0 +1,41 @@
+name: Evals
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "evals/**"
+      - "app/api/**"
+      - "package.json"
+      - ".github/workflows/evals.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      EVAL_BUSINESS_ID: ${{ secrets.EVAL_BUSINESS_ID }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Run evals (fails under 90%)
+        run: npm run evals
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: eval-results
+          path: evals/results/
+          retention-days: 30

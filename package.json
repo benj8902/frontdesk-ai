@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "evals": "tsx --conditions=react-server --env-file=.env.local evals/run.ts",
+    "evals": "tsx --conditions=react-server --env-file-if-exists=.env.local evals/run.ts",
     "start": "next start",
     "lint": "eslint",
     "test:e2e": "playwright test"
