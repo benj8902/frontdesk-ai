@@ -29,7 +29,7 @@ Small service businesses (pressure washing, auto detailing, HVAC, lawn care) los
 
 - **Evals:** 26 cases (21 behavior + 5 prompt-injection) run as real multi-turn conversations through the production code path, graded by code checks plus an LLM judge (Claude Sonnet) against a per-case rubric. Run with `npm run evals`.
   - Baseline was 24/26. The judge caught a reply cut off mid tool call (`max_tokens`) and a false "I passed your note along" claim from a missing feature. Fixed both; now 26/26.
-- **End-to-end tests:** Playwright tests for the chat and dashboard, with the AI mocked so they're fast and free. *(planned)*
+- **End-to-end (Playwright):** 6 tests covering the chat UI on desktop Chrome and an iPhone 14 viewport. `/api/chat` is faked with `page.route`, so the tests are fast, free and don't need API keys. They cover answers rendering, conversation ID round-trip, error recovery, blank-message blocking, the input limit, and the mobile layout fitting the screen. Run with `npm run test:e2e`.
 - **CI:** GitHub Actions blocks a deploy when tests or evals fail. *(planned)*
 
 ## Stack
