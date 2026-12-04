@@ -8,6 +8,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Placeholders so the production build can load server modules.
+      # E2E tests mock /api/chat, so these are never used for real calls.
+      SUPABASE_URL: https://placeholder.supabase.co
+      SUPABASE_SECRET_KEY: placeholder
+      SUPABASE_PUBLISHABLE_KEY: placeholder
+      ANTHROPIC_API_KEY: placeholder
+      BUSINESS_ID: 00000000-0000-0000-0000-000000000000
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
