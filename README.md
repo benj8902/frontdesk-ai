@@ -1,5 +1,8 @@
 # FrontDesk AI
 
+![CI](https://github.com/benj8902/frontdesk-ai/actions/workflows/ci.yml/badge.svg)
+![Evals](https://github.com/benj8902/frontdesk-ai/actions/workflows/evals.yml/badge.svg)
+
 **Live demo:** https://frontdesk-by-ben.vercel.app
 
 An AI front-desk assistant for local service businesses. It answers customer questions from the business's own information, collects job details, and gets the lead to the owner without ever making up a price.
@@ -30,7 +33,7 @@ Small service businesses (pressure washing, auto detailing, HVAC, lawn care) los
 - **Evals:** 26 cases (21 behavior + 5 prompt-injection) run as real multi-turn conversations through the production code path, graded by code checks plus an LLM judge (Claude Sonnet) against a per-case rubric. Run with `npm run evals`.
   - Baseline was 24/26. The judge caught a reply cut off mid tool call (`max_tokens`) and a false "I passed your note along" claim from a missing feature. Fixed both; now 26/26.
 - **End-to-end (Playwright):** 6 tests covering the chat UI on desktop Chrome and an iPhone 14 viewport. `/api/chat` is faked with `page.route`, so the tests are fast, free and don't need API keys. They cover answers rendering, conversation ID round-trip, error recovery, blank-message blocking, the input limit, and the mobile layout fitting the screen. Run with `npm run test:e2e`.
-- **CI:** GitHub Actions blocks a deploy when tests or evals fail. *(planned)*
+- **CI (GitHub Actions):** every push runs the type check and Playwright tests. Pushes to `main` that change the bot's code also run the full eval suite against the real model, and the run fails if the pass rate drops below 90%. CI uses its own API keys, stored as GitHub secrets.
 
 ## Stack
 
