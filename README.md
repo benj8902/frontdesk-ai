@@ -28,6 +28,12 @@ Small service businesses (pressure washing, auto detailing, HVAC, lawn care) los
 - Owner dashboard: leads, transcripts, and the questions the bot couldn't answer *(planned)*
 - Multi-tenant: each business sees only its own data *(planned)*
 
+## Security & access
+
+- **Owner dashboard:** `/dashboard` sits behind Supabase Auth. Sign-ups are disabled, and owners are added manually.
+- **Row-level security:** Postgres RLS limits each owner to their own business's leads and conversations. A column-level grant lets owners change only a lead's status.
+- **Least privilege:** dashboard queries run as the logged-in user. The secret key is used only by server code that needs it (chat and lead capture). The public key returns nothing on its own.
+
 ## How it's tested
 
 - **Evals:** 26 cases (21 behavior + 5 prompt-injection) run as real multi-turn conversations through the production code path, graded by code checks plus an LLM judge (Claude Sonnet) against a per-case rubric. Run with `npm run evals`.
@@ -56,8 +62,8 @@ Next.js + TypeScript · Claude API (Anthropic TypeScript SDK) · Supabase (Postg
 - [x] Lead capture with tool use (save_lead -> Postgres)
 - [x] Owner email alert for new leads
 - [x] Server-side transcripts, handoff flags, and cost tracking
-- [ ] Eval suite and Playwright E2E tests running in CI
-- [ ] Owner login, dashboard, and row-level security
+- [x] Eval suite and Playwright E2E tests running in CI
+- [x] Owner login, dashboard, and row-level security
 - [ ] Embeddable widget, hardening, demo video
 - [ ] v2: retrieval (RAG) vs. full context, measured with evals; Stripe billing; photo-based estimates
 
