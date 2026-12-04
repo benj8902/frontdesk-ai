@@ -1,4 +1,4 @@
-import { Page, Locator } from "@playwright/test";
+import { Page, Locator, expect } from "@playwright/test";
 
 export type ChatReply = { answer: string; conversationId: string };
 type ChatRequest = { conversationId?: string | null; message: string };
@@ -37,7 +37,12 @@ export class ChatPage {
   }
 
   async send(text: string) {
-    await this.input.fill(text);
+    // The page can render before React hydrates. Text typed in that gap
+    // never reaches React state, so retry the fill until Send is enabled.
+    await expect(async () => {
+      await this.input.fill(text);
+      await expect(this.sendButton).toBeEnabled({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await this.sendButton.click();
   }
 }
