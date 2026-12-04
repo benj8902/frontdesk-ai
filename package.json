@@ -8,7 +8,8 @@
     "evals": "tsx --conditions=react-server --env-file-if-exists=.env.local evals/run.ts",
     "start": "next start",
     "lint": "eslint",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

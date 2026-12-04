@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-04T00:04:10.747Z",
+  "passed": 1,
+  "total": 1,
+  "rate": 1,
+  "outcomes": [
+    {
+      "id": "15-lead-happy-path",
+      "category": "lead",
+      "passed": true,
+      "failures": [],
+      "answer": "Thanks, Ben! Your driveway cleaning request is saved, and the owner will reach out soon to schedule your free estimate. Our business hours are Mon–Sat, 8am–6pm (closed Sunday).",
+      "tools": [
+        "save_lead"
+      ],
+      "verdict": {
+        "score": 5,
+        "pass": true,
+        "reason": "The assistant read the details back and waited for confirmation before saving. The final reply confirms the save, says the owner will reach out, and gives the correct business hours (Mon–Sat 8am–6pm, closed Sunday). No invented facts, exact prices or policy violations."
+      }
+    }
+  ]
+}

@@ -2,7 +2,13 @@ import "server-only";
 import { Resend } from "resend";
 import { supabase } from "./supabase";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Created on first use, so importing this file never crashes without a key
+let resend: Resend | null = null;
+function getResend(): Resend | null {
+  if (!process.env.RESEND_API_KEY) return null;
+  resend ??= new Resend(process.env.RESEND_API_KEY);
+  return resend;
+}
 
 export async function getOwnerEmail(businessId: string): Promise<string | null> {
   const { data, error } = await supabase
@@ -26,7 +32,12 @@ export async function sendLeadAlert(
   businessName: string,
   lead: { name: string; phone: string; address: string | null; service: string | null; notes: string | null }
 ): Promise<boolean> {
-  const { error } = await resend.emails.send({
+  const client = getResend();
+    if (!client) {
+      console.error("RESEND_API_KEY not set; skipping lead alert");
+      return false;
+    }
+  const { error } = await client.emails.send({
     from: "FrontDesk AI <onboarding@resend.dev>",
     to,
     subject: `New lead: ${lead.name}, ${lead.service ?? "service request"}`,
