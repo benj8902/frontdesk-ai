@@ -5,6 +5,14 @@
 
 **Live demo:** https://frontdesk-by-ben.vercel.app
 
+## Add it to any website
+
+```html
+<script src="https://frontdesk-by-ben.vercel.app/widget.js" defer></script>
+```
+
+One script tag adds a chat bubble that opens the assistant in an iframe, so it never clashes with the host site's code or styles. The iframe loads only on first click. Only `/embed` may be framed (`frame-ancestors *`). Every other page, including the owner dashboard, sends `frame-ancestors 'none'` to block clickjacking. Optional: `data-color="#16a34a"` to match the site's brand.
+
 An AI front-desk assistant for local service businesses. It answers customer questions from the business's own information, collects job details, and gets the lead to the owner without ever making up a price.
 
 > **Status:** in active development (started Nov 2026). This README doubles as the spec. Items marked *(planned)* aren't built yet.
