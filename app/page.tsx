@@ -96,6 +96,9 @@ export default function Home() {
         >
           Send
         </button>
+        <p className="mt-2 text-center text-xs text-gray-500">
+          Chats are saved so the owner can follow up. Please don't share payment or other sensitive info.
+        </p>
       </form>
     </main>
   );
