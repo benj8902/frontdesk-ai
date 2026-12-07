@@ -41,6 +41,8 @@ Small service businesses (pressure washing, auto detailing, HVAC, lawn care) los
 - **Owner dashboard:** `/dashboard` sits behind Supabase Auth. Sign-ups are disabled, and owners are added manually.
 - **Row-level security:** Postgres RLS limits each owner to their own business's leads and conversations. A column-level grant lets owners change only a lead's status.
 - **Least privilege:** dashboard queries run as the logged-in user. The secret key is used only by server code that needs it (chat and lead capture). The public key returns nothing on its own.
+- **Abuse and cost limits:** `/api/chat` is rate limited per visitor (15 messages / 5 min, using a hashed IP) and globally (300 / day) as a cost circuit-breaker, enforced atomically in Postgres. Messages are capped at 500 characters and 20 per conversation.
+- **Monitoring:** Sentry error tracking, with personal data and session replay turned off.
 
 ## How it's tested
 

@@ -5,6 +5,7 @@ import { tools } from "./tools";
 import { saveLead, type LeadInput } from "./leads";
 import { getOwnerEmail, sendLeadAlert } from "./email";
 import { getOrCreateConversation, loadHistory, saveTurn, addUsage, flagForFollowup } from "./conversations";
+import * as Sentry from "@sentry/nextjs";
 
 const client = new Anthropic();
 
@@ -165,6 +166,7 @@ export async function handleMessage(input: {
     await saveTurn(conversationId, message, FALLBACK);
     return { ok: true, answer: FALLBACK, conversationId, leadSaved, toolCalls };
   } catch (err) {
+    Sentry.captureException(err);
     console.error(err);
     return { ok: false, status: 500, error: "The assistant is unavailable right now.", conversationId };
   } finally {
