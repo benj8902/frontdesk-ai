@@ -1,19 +1,11 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "../../lib/auth";
-import { logout, updateStatus } from "./actions";
+import { formatDate, formatPhone } from "../../lib/format";
+import { logout, markResolved, updateStatus } from "./actions";
 import { connection } from "next/server";
 
 const STATUSES = ["new", "contacted", "booked", "closed"];
-
-function formatPhone(p: string) {
-  return p.length === 10 ? `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}` : p;
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString("en-US", {
-    timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-  });
-}
 
 export default async function DashboardPage() {
   await connection();
@@ -25,7 +17,7 @@ export default async function DashboardPage() {
   const [{ data: business }, { data: leads }, { data: followups }] = await Promise.all([
     supabase.from("businesses").select("name").maybeSingle(),
     supabase.from("leads")
-      .select("id, name, phone, address, service, notes, status, created_at")
+      .select("id, name, phone, address, service, notes, status, created_at, conversation_id")
       .order("created_at", { ascending: false }),
     supabase.from("conversations")
       .select("id, followup_reason, created_at")
@@ -71,6 +63,11 @@ export default async function DashboardPage() {
                 {lead.address && <p className="text-sm">Address: {lead.address}</p>}
                 {lead.notes && <p className="text-sm text-gray-600">Notes: {lead.notes}</p>}
                 <p className="text-xs text-gray-400">{formatDate(lead.created_at)}</p>
+                {lead.conversation_id && (
+                  <Link href={`/dashboard/conversations/${lead.conversation_id}`} className="text-sm text-blue-600">
+                    View chat →
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
@@ -84,8 +81,17 @@ export default async function DashboardPage() {
         ) : (
           <ul className="space-y-2">
             {followups.map((c) => (
-              <li key={c.id} className="rounded-lg border p-3">
+              <li key={c.id} className="space-y-2 rounded-lg border p-3">
                 <p>{c.followup_reason}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <Link href={`/dashboard/conversations/${c.id}`} className="text-sm text-blue-600">
+                    View chat →
+                  </Link>
+                  <form action={markResolved}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button className="rounded border px-3 py-1 text-sm">Mark resolved</button>
+                  </form>
+                </div>
                 <p className="text-xs text-gray-400">{formatDate(c.created_at)}</p>
               </li>
             ))}

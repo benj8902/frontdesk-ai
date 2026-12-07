@@ -22,3 +22,12 @@ export async function logout() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+export async function markResolved(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createAuthClient();
+  const { error } = await supabase.from("conversations").update({ needs_followup: false }).eq("id", id);
+  if (error) console.error("Mark resolved failed", error.message);
+  revalidatePath("/dashboard");
+  revalidatePath(`/dashboard/conversations/${id}`);
+}
