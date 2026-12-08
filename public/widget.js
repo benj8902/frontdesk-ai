@@ -4,7 +4,7 @@
   
     var script = document.currentScript;
     var origin = new URL(script.src).origin; // works on localhost and Vercel
-    var color = script.getAttribute("data-color") || "#2563eb";
+    var color = script.getAttribute("data-color") || "#2563EB";
     var business = script.getAttribute("data-business"); // which business's assistant to load
     if (!business) {
       console.error("FrontDesk AI: add data-business=\"your-slug\" to the widget script tag.");
@@ -25,7 +25,7 @@
       position: "fixed", right: "20px", bottom: "20px", width: "56px", height: "56px",
       borderRadius: "50%", border: "none", background: color, color: "#fff",
       display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-      boxShadow: "0 4px 12px rgba(0,0,0,.25)", zIndex: "2147483647",
+      boxShadow: "0 6px 16px rgba(15,23,42,.2)", zIndex: "2147483647",
     });
   
     var frame = null;
@@ -42,11 +42,11 @@
       if (!frame) {
         // Created on first click, so the chat costs nothing until someone uses it
         frame = document.createElement("iframe");
-        frame.src = origin + "/embed/" + encodeURIComponent(business);
+        frame.src = origin + "/embed/" + encodeURIComponent(business) + "?color=" + encodeURIComponent(color);
         frame.title = "Chat with us";
         Object.assign(frame.style, {
-          position: "fixed", border: "none", background: "#fff",
-          boxShadow: "0 8px 24px rgba(0,0,0,.25)", zIndex: "2147483647",
+          position: "fixed", border: "none", background: "transparent",
+          boxShadow: "0 12px 32px rgba(15,23,42,.18)", zIndex: "2147483647",
         });
         document.body.appendChild(frame);
         window.addEventListener("resize", sizeFrame);
