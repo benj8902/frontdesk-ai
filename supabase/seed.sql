@@ -1,5 +1,6 @@
-insert into businesses (name, phone, hours, service_area, services, not_offered, policies, owner_email)
+insert into businesses (slug, name, phone, hours, service_area, services, not_offered, policies, owner_email)
 values (
+  'sunshine',
   'Sunshine Pressure Washing',
   '(727) 555-0142',
   'Mon–Sat 8am–6pm, closed Sunday',
