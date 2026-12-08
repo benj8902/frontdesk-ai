@@ -1,6 +1,8 @@
-import { getBusiness, type Business } from "@/lib/business";
+import { getBusinessBySlug, type Business } from "@/lib/business";
 import { handleMessage } from "@/lib/chat";
 import { checkRateLimit } from "../../../lib/rate-limit";
+
+type ChatRequest = { business?: string; conversationId?: string; message?: string };
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -15,15 +17,28 @@ export async function POST(req: Request) {
       { status: 429, headers: { "Retry-After": "300" } }
     );
   }
-  let business: Business;
+
+  let body: ChatRequest;
   try {
-    business = await getBusiness(process.env.BUSINESS_ID!);
+    body = (await req.json()) as ChatRequest;
+  } catch {
+    return Response.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  // Which business is this chat for? The widget sends its public slug.
+  // A conversationId from a different business is ignored by getOrCreateConversation,
+  // so one tenant can never continue another tenant's conversation.
+  let business: Business | null;
+  try {
+    business = await getBusinessBySlug(body.business ?? "");
   } catch (err) {
     console.error(err);
     return Response.json({ error: "The assistant is unavailable right now." }, { status: 500 });
   }
+  if (!business) {
+    return Response.json({ error: "Unknown business." }, { status: 404 });
+  }
 
-  const body = (await req.json()) as { conversationId?: string; message?: string };
   const result = await handleMessage({ business, conversationId: body.conversationId, message: body.message });
 
   if (!result.ok) {

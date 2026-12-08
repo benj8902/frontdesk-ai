@@ -25,8 +25,8 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }],
       },
       {
-        // The widget page: any customer site may embed it
-        source: "/embed",
+        // The widget pages: any customer site may embed them
+        source: "/embed/:path*",
         headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
       },
     ];

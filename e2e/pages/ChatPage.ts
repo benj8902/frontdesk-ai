@@ -1,7 +1,7 @@
 import { Page, Locator, expect } from "@playwright/test";
 
 export type ChatReply = { answer: string; conversationId: string };
-type ChatRequest = { conversationId?: string | null; message: string };
+type ChatRequest = { business?: string; conversationId?: string | null; message: string };
 
 export class ChatPage {
   readonly page: Page;

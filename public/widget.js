@@ -5,6 +5,11 @@
     var script = document.currentScript;
     var origin = new URL(script.src).origin; // works on localhost and Vercel
     var color = script.getAttribute("data-color") || "#2563eb";
+    var business = script.getAttribute("data-business"); // which business's assistant to load
+    if (!business) {
+      console.error("FrontDesk AI: add data-business=\"your-slug\" to the widget script tag.");
+      return;
+    }
   
     var CHAT_ICON =
       '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
@@ -37,7 +42,7 @@
       if (!frame) {
         // Created on first click, so the chat costs nothing until someone uses it
         frame = document.createElement("iframe");
-        frame.src = origin + "/embed";
+        frame.src = origin + "/embed/" + encodeURIComponent(business);
         frame.title = "Chat with us";
         Object.assign(frame.style, {
           position: "fixed", border: "none", background: "#fff",

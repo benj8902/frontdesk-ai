@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sunshine Pressure Washing | FrontDesk AI",
+  title: "FrontDesk AI",
   description: "AI front desk assistant demo",
 };
 

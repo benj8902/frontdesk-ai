@@ -30,6 +30,7 @@ test.describe("chat", () => {
     await expect(page.getByText("Second answer.")).toBeVisible();
 
     expect(chat.requests).toHaveLength(2);
+    expect(chat.requests[0].business).toBe("sunshine"); // the page says which tenant it's for
     expect(chat.requests[0].conversationId).toBeFalsy();
     expect(chat.requests[1].conversationId).toBe(CONVO_ID);
   });
