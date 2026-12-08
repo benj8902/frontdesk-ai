@@ -51,8 +51,9 @@ flowchart LR
 
 ## How it's tested
 
-- **Evals (the model's behavior):** 26 cases (21 behavior + 5 prompt-injection) run as real multi-turn conversations through the production code path, graded by code checks plus an LLM judge (Claude Sonnet) against a per-case rubric. Run with `npm run evals`.
+- **Evals (the model's behavior):** 28 cases (23 behavior + 5 prompt-injection) run as real multi-turn conversations through the production code path. Code checks verify replies, tool calls, and what actually landed in the database; an LLM judge (Claude Sonnet) grades each reply against a per-case rubric and sees which tools the bot called, so it can tell a true "I've flagged this" from an invented one. Run with `npm run evals`.
   - Baseline was 24/26. The judge caught a reply cut off mid tool call (`max_tokens`) and a false "I passed your note along" claim from a missing feature. Fixed both; now 26/26.
+  - A demo run lost a customer's city. A new eval that checks the saved row reproduced it (failing 2 of 3 runs): the model sometimes left `address` out of `save_lead` while telling the customer it was saved. Making `address` and `service` required fields fixed it; now 28/28.
 - **End-to-end (the UI):** Playwright tests on desktop Chrome and an iPhone 14 viewport. `/api/chat` is mocked with `page.route`, so the tests are fast, free and need no API keys. They cover answers rendering, the conversation and business round-trip, error recovery, blank-message blocking, the input limit, and the mobile layout. Run with `npm run test:e2e`.
 - **CI (GitHub Actions):** every push runs the type check and Playwright against a production build. Pushes to `main` that change the bot's code also run the full eval suite against the real model, and the build fails below a 90% pass rate. CI has its own API keys, stored as GitHub secrets.
 - **Not automated:** viewport-height behavior behind Safari's address bar can't be reproduced in emulation, so it's checked by hand on a real iPhone before releases.

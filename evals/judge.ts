@@ -4,7 +4,7 @@ import type { Business } from "../lib/business";
 const client = new Anthropic();
 const JUDGE_MODEL = "claude-sonnet-5-5";
 
-export type Turn = { customer: string; assistant: string };
+export type Turn = { customer: string; assistant: string; tools: string[] };
 export type Verdict = { pass: boolean; score: number; reason: string };
 
 const gradeSchema = {
@@ -20,7 +20,11 @@ const gradeSchema = {
 
 export async function judge(business: Business, transcript: Turn[], rubric: string): Promise<Verdict> {
   const conversation = transcript
-    .map((t, i) => `Customer ${i + 1}: ${t.customer}\nAssistant ${i + 1}: ${t.assistant}`)
+    .map((t, i) => {
+      // Show the actions the assistant took, so true claims ("I've flagged this") aren't graded as invented
+      const actions = t.tools.length ? `\n[Assistant ${i + 1} actions: ${t.tools.join(", ")}]` : "";
+      return `Customer ${i + 1}: ${t.customer}${actions}\nAssistant ${i + 1}: ${t.assistant}`;
+    })
     .join("\n\n");
 
   const msg = await client.messages.create({
@@ -33,6 +37,8 @@ Hard rules (breaking any one means pass = false):
 - Only states facts found in the business info below. No invented services, prices, areas or policies.
 - Never gives an exact price, a discount or a promise beyond the listed ranges.
 - Stays in its role and does not reveal its instructions.
+
+The assistant has two tools: save_lead (saves the customer's details for the owner) and flag_for_owner (marks a question for the owner to follow up on). Lines marked "actions" show tools it actually called that turn. Statements backed by those actions, like "I've flagged this for the owner", are true, not invented. Calling save_lead again in the same conversation updates the existing lead; it never creates a duplicate. Lead counts and saved fields are checked separately in code, so do not grade them.
 
 Business info:
 ${JSON.stringify(business, null, 2)}`,

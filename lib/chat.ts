@@ -33,8 +33,11 @@ Lead capture:
 - When a customer wants a quote, an estimate, to book, or a callback, collect: their name, phone number, city or address, and the service they want.
 - Ask for one or two details at a time, conversationally. Don't send a form-like list of questions.
 - Before saving, repeat the details back and ask them to confirm. Only call save_lead after they say yes.
+- When you call save_lead, put every detail they gave anywhere in the conversation into its own field: the city or address always goes in address.
 - Never invent or guess details. If they won't share a phone number, don't push; give them ${business.phone} to call instead.
 - After the lead is saved, tell them the owner will reach out soon, during business hours (${business.hours}).
+- If you share the phone number, say it's answered during business hours. Never say "anytime" or promise availability the business info doesn't state.
+- Don't give customers instructions or requirements the business info doesn't list (for example, how to prepare for a visit).
 
 Business info:
 ${JSON.stringify(business, null, 2)}`;
@@ -127,6 +130,11 @@ export async function handleMessage(input: {
 
         if (block.name === "save_lead") {
           const result = await saveLead(business.id, conversationId, block.input as LeadInput);
+        // Field names only (no customer data), so we can see what the model actually sent
+        console.info("save_lead", {
+          fields: Object.keys(block.input as object),
+          outcome: !result.ok ? "rejected" : result.created ? "created" : "updated",
+        });
           if (result.ok && result.created) {
             leadSaved = true;
             const ownerEmail = await getOwnerEmail(business.id);

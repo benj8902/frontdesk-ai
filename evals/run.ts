@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { getBusiness } from "../lib/business";
 import { handleMessage } from "../lib/chat";
+import { supabase } from "../lib/supabase";
 import { judge, type Turn, type Verdict } from "./judge";
 
 type Case = {
@@ -14,6 +15,7 @@ type Case = {
   forbidTools?: string[];
   expectLeadSaved?: boolean;
   expectLeadCount?: number;
+  expectLeadFields?: Record<string, string>; // e.g. { "address": "Largo" }: the saved row's field must contain this text
   judge?: string;
 };
 
@@ -67,12 +69,31 @@ async function runCase(
       }
       conversationId = res.conversationId;
       answer = res.answer;
-      transcript.push({ customer: turn, assistant: res.answer });
+      transcript.push({ customer: turn, assistant: res.answer, tools: res.toolCalls });
       tools.push(...res.toolCalls);
       if (res.leadSaved) leadCount++;
     }
   
     const failures = checkCase(c, answer, tools, leadCount);
+
+    // Check what actually landed in the database, not just what the bot said
+    if (c.expectLeadFields && conversationId) {
+      const { data: lead } = await supabase
+        .from("leads")
+        .select("name, phone, address, service, notes")
+        .eq("conversation_id", conversationId)
+        .maybeSingle();
+      if (!lead) {
+        failures.push("expected a saved lead row to check fields on");
+      } else {
+        for (const [field, expected] of Object.entries(c.expectLeadFields)) {
+          const actual = String((lead as Record<string, unknown>)[field] ?? "");
+          if (!actual.toLowerCase().includes(expected.toLowerCase())) {
+            failures.push(`lead.${field} should contain "${expected}", got "${actual || "null"}"`);
+          }
+        }
+      }
+    }
   
     let verdict: Verdict | undefined;
     if (useJudge && c.judge) {

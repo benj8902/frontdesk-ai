@@ -142,3 +142,18 @@ A dated record of what was built, the decisions behind it, and what I learned. N
 **Sprint 2 risks:**
 - Evals cost money per run, so they need to run on `main` only, with a pass-rate threshold rather than 100%.
 - Supabase Auth and row-level security policies are new; budget extra time for the owner login day.
+
+---
+
+## 2026-12-08: Multi-tenancy, and the lead that lost its city
+
+**Built:** business slugs, `/embed/[slug]`, and a second business (Gulf Coast Mobile Detailing) with its own owner login. README rewritten with an architecture diagram and screenshots.
+
+**Bug:** while rehearsing the demo video, a lead saved without its city even though the customer gave it and the bot confirmed it.
+**Evidence first:** the city wasn't in `notes` either. I added a log of which fields each `save_lead` call sent (names only, no customer data) and an eval check on the saved database row, then wrote a case matching the real chat: name and phone in one message, the city alone in the next. It failed 2 of 3 runs; the model left `address` out of the tool call and still told the customer "your request in Largo is saved."
+**Fix:** made `address` and `service` required in the tool schema (empty string if not given; the server stores null), and told the model to fill fields from the whole conversation. Case passes 5/5 and the full suite went 26/28 to 28/28.
+
+**Judge fixes along the way:** the judge only saw text, so it graded a true "I've flagged this" as invented. It now sees each turn's tool calls. It then misread a second `save_lead` as a duplicate, so lead counts and fields are left to code checks and the judge grades only the reply. A string check that matched a refusal ("can't confirm $50") was narrowed to phrases that mean acceptance.
+
+**Lesson:** a scripted multi-turn eval can't follow a bot that asks its own clarifying questions. Planned: a simulated customer (an LLM playing the user with a goal) for those flows.
+
